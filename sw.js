@@ -1,7 +1,7 @@
 /* Service worker — cache versionado do "app shell". Os dados do casal ficam no IndexedDB, nunca aqui. */
-const VERSION = '0.24.0';
+const VERSION = '0.27.0';
 const CACHE = 'tres-dobras-' + VERSION;
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "app.css", "css-temas.css", "js-config.js", "js-version.js", "js-util.js", "js-schema.js", "js-db.js", "js-biblia-blivre.js", "js-bible.js", "js-catalog.js", "js-content-tasks2.js", "js-engine.js", "js-tasks.js", "js-spirit-content.js", "js-content-devo2.js", "js-content-devo3.js", "js-plans.js", "js-spirit.js", "js-planview.js", "js-dates.js", "js-photos.js", "js-memories.js", "js-qr.js", "js-sync.js", "js-nuvem.js", "js-temas.js", "js-backup-cifra.js", "js-leitor-qr.js", "js-syncview.js", "js-reminders.js", "js-remview.js", "js-docs.js", "js-exportview.js", "js-app.js", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
+const ASSETS = ["./", "index.html", "manifest.webmanifest", "app.css", "css-temas.css", "js-config.js", "js-version.js", "js-util.js", "js-schema.js", "js-db.js", "js-biblia-blivre.js", "js-bible.js", "js-catalog.js", "js-content-tasks2.js", "js-engine.js", "js-tasks.js", "js-spirit-content.js", "js-content-devo2.js", "js-content-devo3.js", "js-plans.js", "js-spirit.js", "js-planview.js", "js-dates.js", "js-photos.js", "js-memories.js", "js-qr.js", "js-sync.js", "js-nuvem.js", "js-temas.js", "js-notif.js", "js-busca.js", "js-backup-cifra.js", "js-leitor-qr.js", "js-syncview.js", "js-reminders.js", "js-remview.js", "js-docs.js", "js-exportview.js", "js-app.js", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));

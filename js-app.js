@@ -107,6 +107,7 @@
   }
   function go(path) { location.hash = '#/' + path; }
 
+  let notifN = 0; // novidades do outro celular (para o sino)
   let renderSeq = 0; // descarta renderizações antigas que terminam depois de uma mais nova
   let lastRoute = null; // rota da última tela montada: distingue "navegar" de "atualizar a mesma tela"
 
@@ -145,6 +146,7 @@
       return;
     }
     const r = route();
+    notifN = await CA.notif.contagem();
     const navigated = r !== lastRoute, first = lastRoute === null;
     lastRoute = r;
     const tab = r.split('/')[0];
@@ -158,6 +160,8 @@
       case 'mais/backup': view = await viewBackup(); break;
       case 'mais/aparencia': view = viewAparencia(); break;
       case 'mais/versao': view = viewVersion(); break;
+      case 'notificacoes': view = await viewNotificacoes(); break;
+      case 'buscar': view = viewBusca(); break;
       case 'mais/aparelho': view = await viewDevice(); break;
       default:
         if (r.startsWith('mais/sincronizar')) { view = await CA.syncView.route(r); break; }
@@ -179,6 +183,7 @@
       h('a', { class: 'skip', href: '#main', onclick: (e) => { e.preventDefault(); const m = document.getElementById('main'); if (m) { m.focus(); m.scrollIntoView(); } } }, 'Pular para o conteúdo'),
       h('header', { class: 'topbar' },
         h('div', { class: 'brand' }, h('img', { src: ICON, alt: '' }), CA.APP_NAME),
+        h('a', { class: 'bell', href: '#/notificacoes', 'aria-label': 'Notificações' + (notifN ? ': ' + notifN + ' novas' : '') }, '🔔', notifN ? h('span', { class: 'bell-n' }, String(notifN)) : null),
         isSingleDevice() && who ? h('button', { class: 'chip', type: 'button', 'aria-label': 'Trocar quem está usando o aparelho', onclick: switchPerson }, 'Usando: ' + who.data.name) : null
       ),
       h('main', { id: 'main', tabindex: '-1' }, view),
@@ -411,7 +416,8 @@
     let persisted = null;
     if (navigator.storage && navigator.storage.persisted) { try { persisted = await navigator.storage.persisted(); } catch (e) { persisted = null; } }
 
-    let tasksCard = null, spiritCard = null, memCard = null, syncCard = null, remCard = null;
+    let tasksCard = null, spiritCard = null, memCard = null, syncCard = null, remCard = null, resumoCard = null;
+    try { resumoCard = await CA.busca.cartaoResumo(); } catch (x) { resumoCard = null; }
     try { tasksCard = await CA.tasksView.homeCard(); } catch (x) { tasksCard = null; }
     try { spiritCard = await CA.spiritView.homeCard(); } catch (x) { spiritCard = null; }
     try { memCard = await CA.memView.homeCard(); } catch (x) { memCard = null; }
@@ -425,6 +431,7 @@
         lines.map((l) => h('p', { class: 'small', style: 'margin:4px 0 0' }, l)),
         h('p', { class: 'small', style: 'margin:8px 0 0' }, 'Fase: ' + PHASES[c.phase].label)),
       DB.volatile ? armazenamentoAviso() : null,
+      resumoCard,
       remCard,
       syncCard,
       tasksCard,
@@ -455,6 +462,7 @@
       item('mais/sincronizar', 'Sincronizar com o cônjuge', syncSub),
       item('mais/lembretes', 'Lembretes', 'Arquivo de agenda (.ics) e avisos na tela inicial'),
       item('mais/exportar', 'Exportar em PDF', 'Álbum do casal e diário de oração'),
+      item('buscar', 'Buscar', 'Procurar em gratidões, pedidos, testemunhos e memórias'),
       item('mais/aparencia', 'Aparência', 'Tema do aplicativo. Cada aparelho escolhe o seu'),
       item('mais/backup', 'Backup e restauração', 'Salvar e recuperar seus dados em arquivo'),
       item('mais/aparelho', 'Armazenamento e instalação', 'Proteção dos dados e instalação do app'),
@@ -559,6 +567,38 @@
       h('label', { class: 'check', style: 'margin-top:12px' }, h('input', { type: 'checkbox', id: 'ler-contraste', checked: l.contraste,
         onchange: (e) => { CA.temas.definirContraste(e.target.checked); render(); } }), ' Contraste alto'));
   }
+
+  // Central de notificações: o que o outro celular fez desde a última leitura. Toque leva à tela certa.
+  async function viewNotificacoes() {
+    const lista = await CA.notif.coletar();
+    const quando = (ms) => new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return h('div', null, h('p', null, h('a', { href: '#/' }, '‹ Início')), h('h1', null, 'Notificações'),
+      h('p', { class: 'muted' }, 'O que o outro celular fez desde a última vez que você abriu esta tela.'),
+      lista.length ? h('button', { class: 'btn block', type: 'button', id: 'notif-lidas', onclick: async () => { await CA.notif.marcarLidas(); render(); } }, 'Marcar tudo como lido') : null,
+      lista.length ? null : h('div', { class: 'card soft', style: 'margin-top:12px' }, h('p', { style: 'margin:0' }, 'Nada novo do outro celular.')),
+      lista.map((n) => h('a', { class: 'card', href: n.destino ? '#/' + n.destino : '#/', style: 'display:block;text-decoration:none;color:inherit;margin-top:10px' },
+        h('b', null, n.quem + ' '), n.texto, h('div', { class: 'muted small' }, quando(n.quando)))));
+  }
+
+  // Busca: procura uma palavra em tudo o que o casal registrou.
+  function viewBusca() {
+    const campo = h('input', { type: 'search', id: 'busca-q', placeholder: 'Ex.: oração, Jesus, viagem…', 'aria-label': 'Buscar nos registros' });
+    const area = h('div', null);
+    const rodar = async () => {
+      const termo = campo.value;
+      const achados = await CA.busca.pesquisar(termo);
+      area.replaceChildren();
+      if (norm2(termo).length < 2) { area.appendChild(h('p', { class: 'muted' }, 'Digite pelo menos 2 letras.')); return; }
+      if (!achados.length) { area.appendChild(h('p', { class: 'muted' }, 'Nada encontrado para "' + termo + '".')); return; }
+      achados.forEach((a) => area.appendChild(h('a', { class: 'card', href: a.destino ? '#/' + a.destino : '#/', style: 'display:block;text-decoration:none;color:inherit;margin-top:10px' },
+        h('span', { class: 'tag' }, a.tipo), h('p', { class: 'small', style: 'margin:6px 0 0' }, a.trecho),
+        h('div', { class: 'muted small' }, new Date(a.quando).toLocaleDateString('pt-BR')))));
+    };
+    campo.oninput = rodar;
+    return h('div', null, h('p', null, h('a', { href: '#/mais' }, '‹ Mais')), h('h1', null, 'Buscar'),
+      h('div', { class: 'field' }, campo), area);
+  }
+  const norm2 = (t) => String(t || '').trim();
 
   async function viewBackup() {
     const last = await DB.meta.get('lastBackupAt');

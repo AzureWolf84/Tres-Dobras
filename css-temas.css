@@ -44,3 +44,11 @@ html[data-tema="iluminura"] body{box-shadow:inset 0 0 0 10px #C79A3B,inset 0 0 0
 /* Leitura: letra maior (zoom no conteúdo) e contraste alto (textos com a cor principal). */
 #app{zoom:var(--zoom,1)}
 html[data-contraste="alto"]{--muted:var(--text);--line:var(--text)}
+
+/* Sino de notificações e contador de novidades */
+.bell{position:relative;margin-left:auto;font-size:20px;text-decoration:none;padding:4px 8px;border-radius:999px}
+.bell-n{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.respostas{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.reacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.reacoes .chip{font-size:15px}
+.reacoes .chip.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}

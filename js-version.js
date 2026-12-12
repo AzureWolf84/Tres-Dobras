@@ -3,7 +3,7 @@
   const CA = (g.CA = g.CA || {});
   CA.APP_NAME = 'Três Dobras';
   CA.BACKUP_ID = 'tres-dobras';
-  CA.VERSION = '0.24.0';
+  CA.VERSION = '0.27.0';
   CA.STAGE = 8;
   CA.ROADMAP = [
     { stage: 1, title: 'Fundação', desc: 'PWA instalável e offline, perfil do casal, armazenamento local, backup JSON, versão.' },
@@ -16,6 +16,20 @@
     { stage: 8, title: 'Consolidação', desc: 'Validação dos dados na entrada e na leitura, acessibilidade (WCAG AA), desempenho com muitos dados, ferramenta de conferência dos versículos e build consolidada.' }
   ];
   CA.CHANGELOG = [
+    { v: '0.27.0', date: '2026-12-12', stage: 8, items: [
+      'Testemunhos com reações (emojis) e respostas, com edição e exclusão da própria resposta, como no mural de gratidão.',
+      'Central de notificações e busca passam a reconhecer as reações e respostas dos testemunhos.'
+    ] },
+    { v: '0.26.0', date: '2026-12-12', stage: 8, items: [
+      'Busca em Mais > Buscar: procura em gratidões, respostas, pedidos de oração, testemunhos, memórias e datas. Ignora acentos e maiúsculas.',
+      'Resumo da semana na tela inicial: quantos registros o casal fez nos últimos 7 dias.',
+      'Editar e apagar a própria resposta no mural de gratidão.'
+    ] },
+    { v: '0.25.0', date: '2026-12-12', stage: 8, items: [
+      'Central de notificações: sino na barra superior mostra o que o outro celular fez (gratidões, respostas, reações, tarefas, memórias e outros). Toque leva à tela certa.',
+      'Mural de gratidão: reações com emojis (🙏 🙌 😊 🥰 ✨ 💛) e respostas em cada motivo. Cada reação e resposta é um registro próprio, para não haver conflito entre os celulares.',
+      'Mural de gratidão aceita até 2000 caracteres (antes 300).'
+    ] },
     { v: '0.24.0', date: '2026-12-12', stage: 8, items: [
       'Compartilhar o devocional do dia (WhatsApp e outros), com o versículo e a pergunta.',
       'Leitura: letra normal, grande ou muito grande e contraste alto, por aparelho. Ficam em Mais > Aparência.',

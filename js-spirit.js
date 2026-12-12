@@ -9,8 +9,8 @@
   const B = () => CA.bible;
   const C = () => CA.spiritContent;
   const Ut = () => CA.util;
-  const LIM = { title: 80, text: 2000, note: 500, purpose: 200, how: 100, gratitude: 300 };
-  const TYPES = ['prayer', 'gratitude', 'testimony', 'devlog', 'readplan', 'readlog', 'fast', 'fastlog', 'worship', 'wordtalk', 'planrun', 'planlog'];
+  const LIM = { title: 80, text: 2000, note: 500, purpose: 200, how: 100, gratitude: 2000, reply: 500 };
+  const TYPES = ['prayer', 'gratitude', 'gratreact', 'gratreply', 'testimony', 'testreact', 'testreply', 'devlog', 'readplan', 'readlog', 'fast', 'fastlog', 'worship', 'wordtalk', 'planrun', 'planlog'];
   const pf = { status: 'open' }; // filtro do diário de oração
   const PAGE = 100; // listas longas mostram os mais recentes e um botão "Mostrar mais"
   const lim = { prayer: PAGE, gratitude: PAGE };
@@ -272,12 +272,38 @@
   }
 
   // ---------- mural de gratidão ----------
+  // ---------- Mural de gratidão: reações com emojis e respostas (cada uma é um registro próprio) ----------
+  function reacoesDe(all, gid) { return (all.gratreact || []).filter((r) => r.data.gratId === gid && !r.deleted); }
+  function respostasDe(all, gid) { return (all.gratreply || []).filter((r) => r.data.gratId === gid && !r.deleted).sort((a, b) => a.createdAt - b.createdAt); }
+  // Toque no emoji: marca; toque de novo no mesmo emoji: desmarca. Cada pessoa tem uma reação por motivo.
+  async function alternarReacao(all, gid, emoji) {
+    const cid = UI().state.couple.id, me = UI().me().id;
+    const minha = reacoesDe(all, gid).find((r) => r.data.personId === me);
+    if (minha && minha.data.emoji === emoji) { await DB().remove(minha.id); return; }
+    await DB().put('gratreact', { coupleId: cid, gratId: gid, personId: me, emoji: emoji }, gid + ':' + me);
+  }
+  async function editarResposta(rid, texto) {
+    const atual = await DB().getRecord(rid);
+    if (!atual || atual.data.authorId !== UI().me().id) throw new Error('Só quem escreveu pode editar esta resposta.');
+    await DB().put('gratreply', Object.assign({}, atual.data, { text: texto }), rid);
+  }
+  async function apagarResposta(rid) {
+    const atual = await DB().getRecord(rid);
+    if (!atual || atual.data.authorId !== UI().me().id) throw new Error('Só quem escreveu pode apagar esta resposta.');
+    await DB().remove(rid);
+  }
+  async function responderGratidao(gid, texto) {
+    await DB().put('gratreply', { coupleId: UI().state.couple.id, gratId: gid, authorId: UI().me().id, text: texto, date: today() });
+  }
+
+  const editando = {}; // respostas em edição: fica fora da tela para sobreviver aos redesenhos
   async function viewGratitude() {
     const U = UI(), h = U.h;
     const all = await loadAll();
     const list = byNewest(all.gratitude);
     const day = today();
-    const input = h('input', { id: 'gr-tx', type: 'text', maxlength: String(LIM.gratitude), placeholder: 'Sou grato(a) por…' });
+    const emojis = CA.schema.REACOES;
+    const input = h('textarea', { id: 'gr-tx', rows: '3', maxlength: String(LIM.gratitude), placeholder: 'Sou grato(a) por…' });
     const err = h('div', { class: 'err', role: 'alert' });
     const add = guard(async () => {
       const t = input.value.trim();
@@ -287,15 +313,42 @@
     });
     const groups = [];
     list.slice(0, lim.gratitude).forEach((r) => { const last = groups[groups.length - 1]; if (last && last.date === r.data.date) last.items.push(r); else groups.push({ date: r.data.date, items: [r] }); });
+    const cartao = (r) => {
+      const meu = U.me().id, reacoes = reacoesDe(all, r.id), respostas = respostasDe(all, r.id);
+      const resp = h('input', { type: 'text', maxlength: String(LIM.reply), placeholder: 'Responder…', 'aria-label': 'Responder a esta gratidão' });
+      return h('div', { class: 'card' },
+        h('p', { style: 'margin:0 0 6px;white-space:pre-wrap' }, r.data.text),
+        h('div', { class: 'kv' }, h('span', { class: 'muted small' }, nameOf(r.data.authorId)),
+          r.data.authorId === meu ? h('button', { class: 'chip', type: 'button', 'aria-label': 'Excluir esta gratidão', onclick: guard(async () => { if (!confirm('Excluir esta gratidão?')) return; await DB().remove(r.id); UI().render(); }) }, 'Excluir') : null),
+        h('div', { class: 'reacoes', role: 'group', 'aria-label': 'Reações' }, emojis.map((e) => {
+          const n = reacoes.filter((x) => x.data.emoji === e).length;
+          const minha = reacoes.some((x) => x.data.emoji === e && x.data.personId === meu);
+          return h('button', { class: 'chip' + (minha ? ' on' : ''), type: 'button', 'aria-pressed': minha ? 'true' : 'false', 'aria-label': 'Reagir com ' + e,
+            onclick: guard(async () => { await alternarReacao(all, r.id, e); UI().render(); }) }, e + (n ? ' ' + n : ''));
+        })),
+        respostas.length ? h('div', { class: 'respostas' }, respostas.map((x) => {
+          if (editando[x.id]) {
+            const campo = h('input', { type: 'text', maxlength: String(LIM.reply), value: x.data.text, 'aria-label': 'Editar resposta' });
+            return h('div', { class: 'kv', style: 'margin-top:6px' }, campo,
+              h('button', { class: 'chip', type: 'button', onclick: guard(async () => { const t = campo.value.trim(); if (!t) return; await editarResposta(x.id, t); delete editando[x.id]; UI().render(); }) }, 'Salvar'),
+              h('button', { class: 'chip', type: 'button', onclick: () => { delete editando[x.id]; UI().render(); } }, 'Cancelar'));
+          }
+          const minha = x.data.authorId === meu;
+          return h('div', { class: 'kv', style: 'margin-top:6px' },
+            h('p', { class: 'small', style: 'margin:0' }, h('b', null, nameOf(x.data.authorId) + ': '), x.data.text),
+            minha ? h('span', { class: 'kv' },
+              h('button', { class: 'chip', type: 'button', 'aria-label': 'Editar minha resposta', onclick: () => { editando[x.id] = true; UI().render(); } }, 'Editar'),
+              h('button', { class: 'chip', type: 'button', 'aria-label': 'Apagar minha resposta', onclick: guard(async () => { if (!confirm('Apagar esta resposta?')) return; await apagarResposta(x.id); UI().render(); }) }, 'Apagar')) : null);
+        })) : null,
+        h('div', { class: 'kv', style: 'margin-top:8px' }, resp,
+          h('button', { class: 'chip', type: 'button', onclick: guard(async () => { const t = resp.value.trim(); if (!t) return; await responderGratidao(r.id, t); UI().render(); }) }, 'Responder')));
+    };
     return h('div', null, back('espiritual', 'Vida espiritual'), h('h1', null, 'Mural de gratidão'),
       h('p', { class: 'muted' }, 'Um motivo de gratidão por vez. ' + list.length + ' registrado(s), ' + list.filter((r) => r.data.date === day).length + ' hoje.'),
       h('div', { class: 'field' }, h('label', { for: 'gr-tx' }, 'Hoje eu agradeço a Deus por'), input), err,
       h('button', { class: 'btn block', type: 'button', id: 'gr-add', onclick: add }, 'Registrar gratidão'),
       list.length ? null : h('div', { class: 'card soft', style: 'margin-top:12px' }, h('p', { style: 'margin:0' }, 'O mural está vazio. Que tal começar agora?')),
-      groups.map((gr) => h('div', null, h('h2', null, gr.date === day ? 'Hoje' : ptDate(gr.date)), gr.items.map((r) => h('div', { class: 'card' },
-        h('p', { style: 'margin:0 0 6px;white-space:pre-wrap' }, r.data.text),
-        h('div', { class: 'kv' }, h('span', { class: 'muted small' }, nameOf(r.data.authorId)),
-          r.data.authorId === U.me().id ? h('button', { class: 'chip', type: 'button', 'aria-label': 'Excluir esta gratidão', onclick: guard(async () => { if (!confirm('Excluir esta gratidão?')) return; await DB().remove(r.id); UI().render(); }) }, 'Excluir') : null))))),
+      groups.map((gr) => h('div', null, h('h2', null, gr.date === day ? 'Hoje' : ptDate(gr.date)), gr.items.map(cartao))),
       moreBtn('gratitude', list.length));
   }
 
@@ -344,6 +397,45 @@
       }) }, 'Salvar'));
   }
 
+  // Reações e respostas nos testemunhos (registros próprios, sem conflito entre os celulares).
+  const editandoTestResp = {};
+  async function reacoesTest(id) { const cid = UI().state.couple.id; return (await DB().list('testreact')).filter((r) => !r.deleted && CA.schema.mine(r, 'testreact', cid) && r.data.testId === id); }
+  async function respostasTest(id) { const cid = UI().state.couple.id; return (await DB().list('testreply')).filter((r) => !r.deleted && CA.schema.mine(r, 'testreply', cid) && r.data.testId === id).sort((a, b) => a.createdAt - b.createdAt); }
+  async function alternarReacaoTest(id, emoji) {
+    const cid = UI().state.couple.id, me = UI().me().id;
+    const minha = (await reacoesTest(id)).find((r) => r.data.personId === me);
+    if (minha && minha.data.emoji === emoji) { await DB().remove(minha.id); return; }
+    await DB().put('testreact', { coupleId: cid, testId: id, personId: me, emoji: emoji }, 'tr:' + id + ':' + me);
+  }
+  async function responderTest(id, texto) { await DB().put('testreply', { coupleId: UI().state.couple.id, testId: id, authorId: UI().me().id, text: texto, date: today() }); }
+  async function blocoInteracoesTestemunho(id) {
+    const U = UI(), h = U.h, meu = U.me().id, emojis = CA.schema.REACOES;
+    const reacoes = await reacoesTest(id), respostas = await respostasTest(id);
+    const resp = h('input', { type: 'text', maxlength: String(LIM.reply), placeholder: 'Responder…', 'aria-label': 'Responder a este testemunho' });
+    return h('div', { class: 'card', style: 'margin-top:16px' },
+      h('div', { class: 'reacoes', role: 'group', 'aria-label': 'Reações' }, emojis.map((e) => {
+        const n = reacoes.filter((x) => x.data.emoji === e).length;
+        const minha = reacoes.some((x) => x.data.emoji === e && x.data.personId === meu);
+        return h('button', { class: 'chip' + (minha ? ' on' : ''), type: 'button', 'aria-pressed': minha ? 'true' : 'false', 'aria-label': 'Reagir com ' + e,
+          onclick: guard(async () => { await alternarReacaoTest(id, e); UI().render(); }) }, e + (n ? ' ' + n : ''));
+      })),
+      respostas.length ? h('div', { class: 'respostas' }, respostas.map((x) => {
+        if (editandoTestResp[x.id]) {
+          const campo = h('input', { type: 'text', maxlength: String(LIM.reply), value: x.data.text, 'aria-label': 'Editar resposta' });
+          return h('div', { class: 'kv', style: 'margin-top:6px' }, campo,
+            h('button', { class: 'chip', type: 'button', onclick: guard(async () => { const t = campo.value.trim(); if (!t) return; await DB().put('testreply', Object.assign({}, x.data, { text: t }), x.id); delete editandoTestResp[x.id]; UI().render(); }) }, 'Salvar'),
+            h('button', { class: 'chip', type: 'button', onclick: () => { delete editandoTestResp[x.id]; UI().render(); } }, 'Cancelar'));
+        }
+        return h('div', { class: 'kv', style: 'margin-top:6px' },
+          h('p', { class: 'small', style: 'margin:0' }, h('b', null, nameOf(x.data.authorId) + ': '), x.data.text),
+          x.data.authorId === meu ? h('span', { class: 'kv' },
+            h('button', { class: 'chip', type: 'button', 'aria-label': 'Editar minha resposta', onclick: () => { editandoTestResp[x.id] = true; UI().render(); } }, 'Editar'),
+            h('button', { class: 'chip', type: 'button', 'aria-label': 'Apagar minha resposta', onclick: guard(async () => { if (!confirm('Apagar esta resposta?')) return; await DB().remove(x.id); UI().render(); }) }, 'Apagar')) : null);
+      })) : null,
+      h('div', { class: 'kv', style: 'margin-top:8px' }, resp,
+        h('button', { class: 'chip', type: 'button', onclick: guard(async () => { const t = resp.value.trim(); if (!t) return; await responderTest(id, t); UI().render(); }) }, 'Responder')));
+  }
+
   async function viewTestimony(id) {
     const U = UI(), h = U.h;
     const rec = await DB().getRecord(id);
@@ -356,7 +448,8 @@
         h('button', { class: 'btn danger', type: 'button', id: 'ts-del', onclick: guard(async () => {
           if (!confirm('Excluir este testemunho?')) return;
           await DB().remove(rec.id); U.toast('Testemunho excluído.'); U.go('espiritual/testemunhos');
-        }) }, 'Excluir')) : h('p', { class: 'muted small', style: 'margin-top:12px' }, 'Somente ' + nameOf(d.authorId) + ' pode editar ou excluir este testemunho.'));
+        }) }, 'Excluir')) : h('p', { class: 'muted small', style: 'margin-top:12px' }, 'Somente ' + nameOf(d.authorId) + ' pode editar ou excluir este testemunho.'),
+      await blocoInteracoesTestemunho(rec.id));
   }
 
   // ---------- jejum e oração ----------

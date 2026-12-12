@@ -29,6 +29,7 @@
     arr(s.minis, 10) && s.minis.every((m) => str(m, 0, 500)) && arr(s.steps, 30) && s.steps.every((m) => str(m, 0, 1500)) &&
     optStr(s.objective, 1500) && optStr(s.question, 500) && (s.verse === null || s.verse === undefined || (isObj(s.verse) && str(s.verse.ref, 1, 100) && optStr(s.verse.theme, 500)));
 
+  const REACOES = ['🙏', '🙌', '😊', '🥰', '✨', '💛'];
   const RULES = {
     couple: (d) => oneOf(d.phase, PHASES) && oneOf(d.mode, ['two', 'single']) && optDate(d.startDate) && optDate(d.weddingDate),
     person: (d) => str(d.name, 1, 40) && (d.order === 1 || d.order === 2) && id(d.coupleId) && optDate(d.birthDate),
@@ -39,7 +40,14 @@
     readplan: (d) => id(d.coupleId) && int(d.round, 1, 100000),
     readlog: (d) => id(d.coupleId) && int(d.round, 1, 100000) && int(d.day, 1, 90) && id(d.personId),
     prayer: (d) => id(d.coupleId) && id(d.authorId) && str(d.title, 1, 300) && optStr(d.text, 10000) && oneOf(d.status, ['open', 'answered']) && date(d.createdDate) && optDate(d.answeredDate) && optStr(d.answerNote, 5000),
-    gratitude: (d) => id(d.coupleId) && id(d.authorId) && str(d.text, 1, 1000) && date(d.date),
+    gratitude: (d) => id(d.coupleId) && id(d.authorId) && str(d.text, 1, 2000) && date(d.date),
+    // Reação no mural: um registro por pessoa e por motivo (id = motivo:pessoa), para não haver conflito entre os dois celulares.
+    gratreact: (d) => id(d.coupleId) && id(d.gratId) && id(d.personId) && REACOES.includes(d.emoji),
+    // Resposta no mural: um registro por resposta.
+    gratreply: (d) => id(d.coupleId) && id(d.gratId) && id(d.authorId) && str(d.text, 1, 500) && optDate(d.date),
+    // Reações e respostas em testemunhos: mesmo modelo do mural (um registro por reação e por resposta).
+    testreact: (d) => id(d.coupleId) && id(d.testId) && id(d.personId) && REACOES.includes(d.emoji),
+    testreply: (d) => id(d.coupleId) && id(d.testId) && id(d.authorId) && str(d.text, 1, 500) && optDate(d.date),
     testimony: (d) => id(d.coupleId) && id(d.authorId) && str(d.title, 1, 300) && str(d.text, 0, 10000) && optDate(d.date),
     fast: (d) => id(d.coupleId) && str(d.title, 1, 300) && oneOf(d.mode, ['food', 'alt']) && str(d.how, 0, 300) && str(d.purpose, 0, 500) && date(d.startDate) && oneOf(d.status, ['active', 'ended']) &&
       arr(d.days, 10) && d.days.length >= 1 && d.days.every((x) => isObj(x) && str(x.focus, 0, 300) && str(x.ref, 0, 100) && str(x.action, 0, 1500)),
@@ -64,5 +72,5 @@
     return !!rec && !rec.deleted && rec.type === type && check(type, rec.data) && (type === 'couple' ? rec.id === coupleId : rec.data.coupleId === coupleId);
   }
 
-  CA.schema = { check, mine, RULES, TYPES: Object.keys(RULES) };
+  CA.schema = { check, mine, RULES, REACOES, TYPES: Object.keys(RULES) };
 })(globalThis);
