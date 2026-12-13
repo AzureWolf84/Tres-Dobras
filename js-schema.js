@@ -48,6 +48,8 @@
     // Reações e respostas em testemunhos: mesmo modelo do mural (um registro por reação e por resposta).
     testreact: (d) => id(d.coupleId) && id(d.testId) && id(d.personId) && REACOES.includes(d.emoji),
     testreply: (d) => id(d.coupleId) && id(d.testId) && id(d.authorId) && str(d.text, 1, 500) && optDate(d.date),
+    // Marca de leitura de uma gratidão por uma pessoa (id = gratidão:pessoa). Não gera notificação.
+    gratread: (d) => id(d.coupleId) && id(d.gratId) && id(d.personId),
     testimony: (d) => id(d.coupleId) && id(d.authorId) && str(d.title, 1, 300) && str(d.text, 0, 10000) && optDate(d.date),
     fast: (d) => id(d.coupleId) && str(d.title, 1, 300) && oneOf(d.mode, ['food', 'alt']) && str(d.how, 0, 300) && str(d.purpose, 0, 500) && date(d.startDate) && oneOf(d.status, ['active', 'ended']) &&
       arr(d.days, 10) && d.days.length >= 1 && d.days.every((x) => isObj(x) && str(x.focus, 0, 300) && str(x.ref, 0, 100) && str(x.action, 0, 1500)),

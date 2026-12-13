@@ -400,7 +400,14 @@
       after.nuvemLastOk = Date.now();
       await DB().meta.set('sync', after);
       nuvem.lastOk = after.nuvemLastOk; nuvem.lastError = ''; nuvem.status = 'sincronizado';
-      if (res.pushed) avisarOutros();
+      if (res.pushed) {
+        // O texto do aviso usa a última alteração feita aqui, desde o aviso anterior.
+        const desde = after.nuvemLastAviso || 0;
+        const texto = await textoDoAviso(desde);
+        after.nuvemLastAviso = Date.now();
+        await DB().meta.set('sync', after);
+        avisarOutros(texto);
+      }
       // Fotos: falha numa foto não derruba a sincronização do estado.
       let fotos = { baixadas: 0, removidas: 0 };
       try { fotos = await sincronizarFotos(); } catch (e) { /* tenta de novo no próximo ciclo */ }
@@ -549,11 +556,26 @@
     return true;
   }
   // Após uma mudança enviada, pede à função que avise os outros aparelhos. Falha aqui não afeta a sincronização.
-  async function avisarOutros() {
+  // Texto do aviso: "Ana respondeu no mural de gratidão". Vem da última alteração feita NESTE aparelho.
+  async function textoDoAviso(desde) {
+    const meuAparelho = await DB().deviceId(), cid = UI().state.couple ? UI().state.couple.id : null;
+    let melhor = null;
+    if (cid && CA.notif && CA.notif.ROTULO) {
+      for (const t of Object.keys(CA.notif.ROTULO)) {
+        for (const r of await DB().list(t)) {
+          if (r.by !== meuAparelho || r.updatedAt <= desde || !CA.schema.mine(r, t, cid)) continue;
+          if (!melhor || r.updatedAt > melhor.r.updatedAt) melhor = { r: r, t: t };
+        }
+      }
+    }
+    if (!melhor) return 'Há novidades no casal.';
+    return UI().me().data.name + ' ' + CA.notif.ROTULO[melhor.t](melhor.r);
+  }
+  async function avisarOutros(texto) {
     const cred = await credenciaisAvisos(), m = await readSyncMeta();
     if (!cred || !m.avisosEndpoint) return;
     fetch(cred.sb.url + '/functions/v1/avisar-casal', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cred.sb.key },
-      body: JSON.stringify({ pair: cred.pair, token: cred.token, endpoint: m.avisosEndpoint }) }).catch(() => {});
+      body: JSON.stringify({ pair: cred.pair, token: cred.token, endpoint: m.avisosEndpoint, texto: texto }) }).catch(() => {});
   }
   async function estadoAvisos() {
     const m = await readSyncMeta();

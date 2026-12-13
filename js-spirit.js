@@ -10,7 +10,7 @@
   const C = () => CA.spiritContent;
   const Ut = () => CA.util;
   const LIM = { title: 80, text: 2000, note: 500, purpose: 200, how: 100, gratitude: 2000, reply: 500 };
-  const TYPES = ['prayer', 'gratitude', 'gratreact', 'gratreply', 'testimony', 'testreact', 'testreply', 'devlog', 'readplan', 'readlog', 'fast', 'fastlog', 'worship', 'wordtalk', 'planrun', 'planlog'];
+  const TYPES = ['prayer', 'gratitude', 'gratreact', 'gratreply', 'gratread', 'testimony', 'testreact', 'testreply', 'devlog', 'readplan', 'readlog', 'fast', 'fastlog', 'worship', 'wordtalk', 'planrun', 'planlog'];
   const pf = { status: 'open' }; // filtro do diário de oração
   const PAGE = 100; // listas longas mostram os mais recentes e um botão "Mostrar mais"
   const lim = { prayer: PAGE, gratitude: PAGE };
@@ -311,14 +311,22 @@
       await DB().put('gratitude', { coupleId: U.state.couple.id, authorId: U.me().id, text: t, date: day });
       UI().render();
     });
+    // Marca de leitura: registra, uma única vez por pessoa, que este motivo foi visto.
+    const meuId = U.me().id, cidMural = U.state.couple.id;
+    const jaLidas = new Set((all.gratread || []).filter((x) => !x.deleted && x.data.personId === meuId).map((x) => x.data.gratId));
+    for (const r of list.slice(0, lim.gratitude)) {
+      // Identificador com prefixo próprio: a reação usa 'gratidão:pessoa' e não pode ser sobrescrita por esta marca.
+      if (!jaLidas.has(r.id)) await DB().put('gratread', { coupleId: cidMural, gratId: r.id, personId: meuId }, 'lida:' + r.id + ':' + meuId);
+    }
+    const leitoresDe = (gid) => (all.gratread || []).filter((x) => !x.deleted && x.data.gratId === gid && x.data.personId !== meuId).map((x) => nameOf(x.data.personId));
     const groups = [];
     list.slice(0, lim.gratitude).forEach((r) => { const last = groups[groups.length - 1]; if (last && last.date === r.data.date) last.items.push(r); else groups.push({ date: r.data.date, items: [r] }); });
     const cartao = (r) => {
-      const meu = U.me().id, reacoes = reacoesDe(all, r.id), respostas = respostasDe(all, r.id);
+      const meu = U.me().id, reacoes = reacoesDe(all, r.id), respostas = respostasDe(all, r.id), leitores = leitoresDe(r.id);
       const resp = h('input', { type: 'text', maxlength: String(LIM.reply), placeholder: 'Responder…', 'aria-label': 'Responder a esta gratidão' });
       return h('div', { class: 'card' },
         h('p', { style: 'margin:0 0 6px;white-space:pre-wrap' }, r.data.text),
-        h('div', { class: 'kv' }, h('span', { class: 'muted small' }, nameOf(r.data.authorId)),
+        h('div', { class: 'kv' }, h('span', { class: 'muted small' }, nameOf(r.data.authorId)), h('span', { class: 'muted small' }, leitores.length ? 'Lida por ' + leitores.join(', ') : 'Ainda não lida pelo outro'),
           r.data.authorId === meu ? h('button', { class: 'chip', type: 'button', 'aria-label': 'Excluir esta gratidão', onclick: guard(async () => { if (!confirm('Excluir esta gratidão?')) return; await DB().remove(r.id); UI().render(); }) }, 'Excluir') : null),
         h('div', { class: 'reacoes', role: 'group', 'aria-label': 'Reações' }, emojis.map((e) => {
           const n = reacoes.filter((x) => x.data.emoji === e).length;

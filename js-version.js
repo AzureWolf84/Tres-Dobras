@@ -3,7 +3,7 @@
   const CA = (g.CA = g.CA || {});
   CA.APP_NAME = 'Três Dobras';
   CA.BACKUP_ID = 'tres-dobras';
-  CA.VERSION = '0.27.0';
+  CA.VERSION = '0.29.0';
   CA.STAGE = 8;
   CA.ROADMAP = [
     { stage: 1, title: 'Fundação', desc: 'PWA instalável e offline, perfil do casal, armazenamento local, backup JSON, versão.' },
@@ -16,6 +16,14 @@
     { stage: 8, title: 'Consolidação', desc: 'Validação dos dados na entrada e na leitura, acessibilidade (WCAG AA), desempenho com muitos dados, ferramenta de conferência dos versículos e build consolidada.' }
   ];
   CA.CHANGELOG = [
+    { v: '0.29.0', date: '2026-12-12', stage: 8, items: [
+      'Aviso diz quem fez a mudança: "Ana respondeu no mural de gratidão". O texto vai cifrado; o serviço de notificação não o lê.',
+      'Lembrete de oração todos os dias às 21h (horário de Brasília): "Hora de orar juntos", no mesmo momento para os dois aparelhos.'
+    ] },
+    { v: '0.28.0', date: '2026-12-12', stage: 8, items: [
+      'Mural de gratidão mostra quem já leu cada motivo ("Lida por Caren"). Quem ainda não leu aparece como "Ainda não lida pelo outro".',
+      'Correção: a reação no mural podia ser apagada ao responder. Cada tipo de marca agora tem o seu próprio identificador.'
+    ] },
     { v: '0.27.0', date: '2026-12-12', stage: 8, items: [
       'Testemunhos com reações (emojis) e respostas, com edição e exclusão da própria resposta, como no mural de gratidão.',
       'Central de notificações e busca passam a reconhecer as reações e respostas dos testemunhos.'
