@@ -52,3 +52,6 @@ html[data-contraste="alto"]{--muted:var(--text);--line:var(--text)}
 .reacoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .reacoes .chip{font-size:15px}
 .reacoes .chip.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+
+/* Item aberto a partir de uma notificação ou busca: destaque que some sozinho */
+.destaque{outline:3px solid var(--primary);outline-offset:3px;transition:outline-color .6s}

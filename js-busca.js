@@ -31,7 +31,7 @@
         if (r.deleted || !CA.schema.mine(r, t, cid)) continue;
         const corpo = textos(r.data).join(' ');
         if (!norm(corpo).includes(q)) continue;
-        out.push({ id: r.id, tipo: TIPOS[t], quando: r.updatedAt, trecho: trecho(corpo, q), destino: DESTINO[t] || '' });
+        out.push({ id: r.id, tipo: TIPOS[t], quando: r.updatedAt, trecho: trecho(corpo, q), destino: CA.notif && CA.notif.destinoDe ? CA.notif.destinoDe(t, r) : (DESTINO[t] || '') });
       }
     }
     out.sort((a, b) => b.quando - a.quando);

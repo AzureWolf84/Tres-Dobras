@@ -214,7 +214,74 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--primary); o
 input[type=date]:focus-within, input[type=time]:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
 
 /* Abertura (enquanto o app carrega): sol nascente, ícone e nome. Some quando a tela inicial é montada. */
-.abertura{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#F2EAD8;background:radial-gradient(circle at 50% 110%,#F0A37A 0 25%,#7A3B5A 70%,#1C1430 100%);padding:24px}
+.abertura{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#FFF3D6;background:radial-gradient(#2b1d52,#0b0818 70%);padding:24px;overflow:hidden}
 .abertura img{width:112px;height:112px;margin-bottom:8px}
 .abertura h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.04em}
 .abertura p{margin:0;font-size:14px;opacity:.85}
+.abertura>*:not(.estrela){position:relative;z-index:2}
+.abertura small{font-size:12px;opacity:.7;letter-spacing:.1em;margin-top:6px}
+.estrela{position:absolute;z-index:1;width:3px;height:3px;border-radius:50%;background:#FFF3D6;box-shadow:0 0 6px #FFF3D6;animation-name:estrela;animation-duration:var(--d);animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-delay:var(--l)}
+@keyframes estrela{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+@media (prefers-reduced-motion: reduce){.estrela{animation:none;opacity:.7}}
+
+/* Posições das estrelas da abertura (CSS, para caber na política de segurança sem estilos na marcação) */
+.abertura .estrela:nth-child(1){left:0%;top:0%;--d:2.0s;--l:0.0s}
+.abertura .estrela:nth-child(2){left:37%;top:53%;--d:2.6s;--l:-0.4s}
+.abertura .estrela:nth-child(3){left:74%;top:6%;--d:3.2s;--l:-0.8s}
+.abertura .estrela:nth-child(4){left:11%;top:59%;--d:3.8s;--l:-1.2s}
+.abertura .estrela:nth-child(5){left:48%;top:12%;--d:4.4s;--l:-1.6s}
+.abertura .estrela:nth-child(6){left:85%;top:65%;--d:2.0s;--l:-2.0s}
+.abertura .estrela:nth-child(7){left:22%;top:18%;--d:2.6s;--l:-2.4s}
+.abertura .estrela:nth-child(8){left:59%;top:71%;--d:3.2s;--l:0.0s}
+.abertura .estrela:nth-child(9){left:96%;top:24%;--d:3.8s;--l:-0.4s}
+.abertura .estrela:nth-child(10){left:33%;top:77%;--d:4.4s;--l:-0.8s}
+.abertura .estrela:nth-child(11){left:70%;top:30%;--d:2.0s;--l:-1.2s}
+.abertura .estrela:nth-child(12){left:7%;top:83%;--d:2.6s;--l:-1.6s}
+.abertura .estrela:nth-child(13){left:44%;top:36%;--d:3.2s;--l:-2.0s}
+.abertura .estrela:nth-child(14){left:81%;top:89%;--d:3.8s;--l:-2.4s}
+.abertura .estrela:nth-child(15){left:18%;top:42%;--d:4.4s;--l:0.0s}
+.abertura .estrela:nth-child(16){left:55%;top:95%;--d:2.0s;--l:-0.4s}
+.abertura .estrela:nth-child(17){left:92%;top:48%;--d:2.6s;--l:-0.8s}
+.abertura .estrela:nth-child(18){left:29%;top:1%;--d:3.2s;--l:-1.2s}
+.abertura .estrela:nth-child(19){left:66%;top:54%;--d:3.8s;--l:-1.6s}
+.abertura .estrela:nth-child(20){left:3%;top:7%;--d:4.4s;--l:-2.0s}
+.abertura .estrela:nth-child(21){left:40%;top:60%;--d:2.0s;--l:-2.4s}
+.abertura .estrela:nth-child(22){left:77%;top:13%;--d:2.6s;--l:0.0s}
+.abertura .estrela:nth-child(23){left:14%;top:66%;--d:3.2s;--l:-0.4s}
+.abertura .estrela:nth-child(24){left:51%;top:19%;--d:3.8s;--l:-0.8s}
+.abertura .estrela:nth-child(25){left:88%;top:72%;--d:4.4s;--l:-1.2s}
+.abertura .estrela:nth-child(26){left:25%;top:25%;--d:2.0s;--l:-1.6s}
+.abertura .estrela:nth-child(27){left:62%;top:78%;--d:2.6s;--l:-2.0s}
+.abertura .estrela:nth-child(28){left:99%;top:31%;--d:3.2s;--l:-2.4s}
+.abertura .estrela:nth-child(29){left:36%;top:84%;--d:3.8s;--l:0.0s}
+.abertura .estrela:nth-child(30){left:73%;top:37%;--d:4.4s;--l:-0.4s}
+.abertura .estrela:nth-child(31){left:10%;top:90%;--d:2.0s;--l:-0.8s}
+.abertura .estrela:nth-child(32){left:47%;top:43%;--d:2.6s;--l:-1.2s}
+.abertura .estrela:nth-child(33){left:84%;top:96%;--d:3.2s;--l:-1.6s}
+.abertura .estrela:nth-child(34){left:21%;top:49%;--d:3.8s;--l:-2.0s}
+.abertura .estrela:nth-child(35){left:58%;top:2%;--d:4.4s;--l:-2.4s}
+.abertura .estrela:nth-child(36){left:95%;top:55%;--d:2.0s;--l:0.0s}
+.abertura .estrela:nth-child(37){left:32%;top:8%;--d:2.6s;--l:-0.4s}
+.abertura .estrela:nth-child(38){left:69%;top:61%;--d:3.2s;--l:-0.8s}
+.abertura .estrela:nth-child(39){left:6%;top:14%;--d:3.8s;--l:-1.2s}
+.abertura .estrela:nth-child(40){left:43%;top:67%;--d:4.4s;--l:-1.6s}
+.abertura .estrela:nth-child(41){left:80%;top:20%;--d:2.0s;--l:-2.0s}
+.abertura .estrela:nth-child(42){left:17%;top:73%;--d:2.6s;--l:-2.4s}
+.abertura .estrela:nth-child(43){left:54%;top:26%;--d:3.2s;--l:0.0s}
+.abertura .estrela:nth-child(44){left:91%;top:79%;--d:3.8s;--l:-0.4s}
+.abertura .estrela:nth-child(45){left:28%;top:32%;--d:4.4s;--l:-0.8s}
+.abertura .estrela:nth-child(46){left:65%;top:85%;--d:2.0s;--l:-1.2s}
+.abertura .estrela:nth-child(47){left:2%;top:38%;--d:2.6s;--l:-1.6s}
+.abertura .estrela:nth-child(48){left:39%;top:91%;--d:3.2s;--l:-2.0s}
+.abertura .estrela:nth-child(49){left:76%;top:44%;--d:3.8s;--l:-2.4s}
+.abertura .estrela:nth-child(50){left:13%;top:97%;--d:4.4s;--l:0.0s}
+.abertura .estrela:nth-child(51){left:50%;top:50%;--d:2.0s;--l:-0.4s}
+.abertura .estrela:nth-child(52){left:87%;top:3%;--d:2.6s;--l:-0.8s}
+.abertura .estrela:nth-child(53){left:24%;top:56%;--d:3.2s;--l:-1.2s}
+.abertura .estrela:nth-child(54){left:61%;top:9%;--d:3.8s;--l:-1.6s}
+.abertura .estrela:nth-child(55){left:98%;top:62%;--d:4.4s;--l:-2.0s}
+.abertura .estrela:nth-child(56){left:35%;top:15%;--d:2.0s;--l:-2.4s}
+.abertura .estrela:nth-child(57){left:72%;top:68%;--d:2.6s;--l:0.0s}
+.abertura .estrela:nth-child(58){left:9%;top:21%;--d:3.2s;--l:-0.4s}
+.abertura .estrela:nth-child(59){left:46%;top:74%;--d:3.8s;--l:-0.8s}
+.abertura .estrela:nth-child(60){left:83%;top:27%;--d:4.4s;--l:-1.2s}

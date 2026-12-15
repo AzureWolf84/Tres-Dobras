@@ -297,7 +297,7 @@
   }
 
   const editando = {}; // respostas em edição: fica fora da tela para sobreviver aos redesenhos
-  async function viewGratitude() {
+  async function viewGratitude(destaque) {
     const U = UI(), h = U.h;
     const all = await loadAll();
     const list = byNewest(all.gratitude);
@@ -324,7 +324,7 @@
     const cartao = (r) => {
       const meu = U.me().id, reacoes = reacoesDe(all, r.id), respostas = respostasDe(all, r.id), leitores = leitoresDe(r.id);
       const resp = h('input', { type: 'text', maxlength: String(LIM.reply), placeholder: 'Responder…', 'aria-label': 'Responder a esta gratidão' });
-      return h('div', { class: 'card' },
+      return h('div', { class: 'card' + (destaque === r.id ? ' destaque' : ''), id: 'gr-' + r.id },
         h('p', { style: 'margin:0 0 6px;white-space:pre-wrap' }, r.data.text),
         h('div', { class: 'kv' }, h('span', { class: 'muted small' }, nameOf(r.data.authorId)), h('span', { class: 'muted small' }, leitores.length ? 'Lida por ' + leitores.join(', ') : 'Ainda não lida pelo outro'),
           r.data.authorId === meu ? h('button', { class: 'chip', type: 'button', 'aria-label': 'Excluir esta gratidão', onclick: guard(async () => { if (!confirm('Excluir esta gratidão?')) return; await DB().remove(r.id); UI().render(); }) }, 'Excluir') : null),
@@ -358,6 +358,17 @@
       list.length ? null : h('div', { class: 'card soft', style: 'margin-top:12px' }, h('p', { style: 'margin:0' }, 'O mural está vazio. Que tal começar agora?')),
       groups.map((gr) => h('div', null, h('h2', null, gr.date === day ? 'Hoje' : ptDate(gr.date)), gr.items.map(cartao))),
       moreBtn('gratitude', list.length));
+    // Veio de uma notificação ou de uma busca: rola até o item e destaca. Espera a tela ser inserida.
+    if (destaque) {
+      // A tela pode ser inserida depois de montada: tenta até o cartão aparecer (no máximo ~3 s).
+      let tentativas = 0;
+      const destacar = () => {
+        const el = document.getElementById('gr-' + destaque);
+        if (el) { el.classList.add('destaque'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        else if (tentativas++ < 30) setTimeout(destacar, 100);
+      };
+      setTimeout(destacar, 50);
+    }
   }
 
   // ---------- testemunhos ----------
@@ -665,7 +676,7 @@
         if (!a) return viewPrayers();
         if (a === 'nova') return viewPrayerForm(null);
         return b === 'editar' ? viewPrayerForm(a) : viewPrayer(a);
-      case 'gratidao': return viewGratitude();
+      case 'gratidao': return viewGratitude(a || null);
       case 'testemunhos':
         if (!a) return viewTestimonies();
         if (a === 'novo') return viewTestimonyForm(null, b || null);

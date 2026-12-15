@@ -3,7 +3,7 @@
   const CA = (g.CA = g.CA || {});
   CA.APP_NAME = 'Três Dobras';
   CA.BACKUP_ID = 'tres-dobras';
-  CA.VERSION = '0.29.0';
+  CA.VERSION = '0.31.0';
   CA.STAGE = 8;
   CA.ROADMAP = [
     { stage: 1, title: 'Fundação', desc: 'PWA instalável e offline, perfil do casal, armazenamento local, backup JSON, versão.' },
@@ -16,6 +16,14 @@
     { stage: 8, title: 'Consolidação', desc: 'Validação dos dados na entrada e na leitura, acessibilidade (WCAG AA), desempenho com muitos dados, ferramenta de conferência dos versículos e build consolidada.' }
   ];
   CA.CHANGELOG = [
+    { v: '0.31.0', date: '2026-12-13', stage: 8, items: [
+      'Tela de abertura com céu de estrelas animado, com o nome do app e a versão atual.',
+      'Quem pede para reduzir movimento no celular vê as estrelas paradas.'
+    ] },
+    { v: '0.30.0', date: '2026-12-13', stage: 8, items: [
+      'Tocar numa novidade da central (ou numa busca) abre direto o item: a gratidão, a resposta ou a reação no mural, o pedido de oração ou o testemunho.',
+      'O item aberto fica destacado e é mostrado na tela.'
+    ] },
     { v: '0.29.0', date: '2026-12-12', stage: 8, items: [
       'Aviso diz quem fez a mudança: "Ana respondeu no mural de gratidão". O texto vai cifrado; o serviço de notificação não o lê.',
       'Lembrete de oração todos os dias às 21h (horário de Brasília): "Hora de orar juntos", no mesmo momento para os dois aparelhos.'
@@ -232,3 +240,6 @@
     }
   ];
 })(globalThis);
+
+// Versão mostrada na abertura (a abertura existe antes do app carregar).
+(function () { if (typeof document === 'undefined') return; const el = document.getElementById('abertura-versao'); if (el && CA.VERSION) el.textContent = 'v' + CA.VERSION; })();

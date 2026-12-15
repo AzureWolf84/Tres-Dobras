@@ -31,12 +31,22 @@
     person: () => 'alterou o perfil',
     couple: () => 'alterou os dados do casal'
   };
-  // Para onde leva ao tocar.
+  // Para onde leva ao tocar (sem identificador: lista). Os tipos com item próprio usam destinoDe.
   const DESTINO = {
     prayer: 'espiritual/oracao', gratitude: 'espiritual/gratidao', gratreply: 'espiritual/gratidao', gratreact: 'espiritual/gratidao',
     testreact: 'memorias', testreply: 'memorias', testimony: 'memorias', memory: 'memorias/album', keydate: 'memorias/datas', devlog: 'espiritual',
     progress: 'tarefas', weekplan: 'tarefas', customtask: 'tarefas'
   };
+
+  // Destino exato: leva direto ao item (gratidão, pedido, testemunho) e não só à lista.
+  function destinoDe(t, r) {
+    if (t === 'gratitude') return 'espiritual/gratidao/' + r.id;
+    if (t === 'gratreply' || t === 'gratreact') return 'espiritual/gratidao/' + r.data.gratId;
+    if (t === 'prayer') return 'espiritual/oracao/' + r.id;
+    if (t === 'testimony') return 'espiritual/testemunhos/' + r.id;
+    if (t === 'testreply' || t === 'testreact') return 'espiritual/testemunhos/' + r.data.testId;
+    return DESTINO[t] || '';
+  }
 
   const pessoa = (id) => (UI().state.persons || []).find((p) => p.id === id) || null;
   function quemFez(r) {
@@ -66,7 +76,7 @@
       for (const r of lista) {
         if (r.deleted || r.by === meuAparelho || r.updatedAt <= desde) continue;
         if (!CA.schema.mine(r, t, cid)) continue;
-        out.push({ id: r.id, tipo: t, quando: r.updatedAt, quem: quemFez(r), texto: ROTULO[t](r), destino: DESTINO[t] || '' });
+        out.push({ id: r.id, tipo: t, quando: r.updatedAt, quem: quemFez(r), texto: ROTULO[t](r), destino: destinoDe(t, r) });
       }
     }
     out.sort((a, b) => b.quando - a.quando);
@@ -80,5 +90,5 @@
     await DB().meta.set('notif', { lidasAte: Date.now() });
   }
 
-  CA.notif = { coletar, contagem, marcarLidas, ROTULO };
+  CA.notif = { coletar, contagem, marcarLidas, ROTULO, destinoDe };
 })(globalThis);
