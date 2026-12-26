@@ -137,6 +137,22 @@
     }
     if (CA.memView) CA.memView.commit(); // libera as URLs de imagem da tela anterior
   }
+  // Resumo para o Azure Den: até 2 KB neste navegador, só com a permissão dada no Den. Nada sai do aparelho.
+  async function resumoDen() {
+    try {
+      if (!(localStorage.getItem('azure-den.resumo.ok') || '').split(' ').includes('dobras')) return;
+      const L = CA.spiritContent.DEVOTIONALS, hoje = new Date(), eu = me(), par = spouse(), dia = U.todayISO(), agenda = {};
+      const log = (await DB.list('devlog')).filter((r) => CA.schema.mine(r, 'devlog', state.couple.id) && r.data.date === dia);
+      const leu = (p) => !!p && log.some((r) => r.data.personId === p.id);
+      for (let i = 0; i < 5; i++) {
+        const q = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i, 12), v = L[CA.engine.dayNumber(q) % L.length];
+        agenda[U.todayISO(q)] = [String(v.title).slice(0, 60), String(v.ref).slice(0, 30)];
+      }
+      const d = { dia, agenda, leu: leu(eu), par: par ? [String(par.data.name).slice(0, 30), leu(par)] : null };
+      const k = 'azure-den.resumo.dobras'; let s = JSON.stringify(d); if (!(localStorage.getItem(k) || '').endsWith(s + '}')) localStorage.setItem(k, `{"v":1,"em":${Date.now()},"dados":${s}}`);
+    } catch (e) { /* sem espaço ou sem acesso: o app segue igual */ }
+  }
+
   async function render() {
     const seq = ++renderSeq;
     const root = document.getElementById('app');
@@ -146,6 +162,7 @@
       return;
     }
     const r = route();
+    resumoDen();
     notifN = await CA.notif.contagem();
     const navigated = r !== lastRoute, first = lastRoute === null;
     lastRoute = r;
