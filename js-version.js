@@ -3,7 +3,7 @@
   const CA = (g.CA = g.CA || {});
   CA.APP_NAME = 'Três Dobras';
   CA.BACKUP_ID = 'tres-dobras';
-  CA.VERSION = '0.31.0';
+  CA.VERSION = '0.32.0';
   CA.STAGE = 8;
   CA.ROADMAP = [
     { stage: 1, title: 'Fundação', desc: 'PWA instalável e offline, perfil do casal, armazenamento local, backup JSON, versão.' },
@@ -16,6 +16,9 @@
     { stage: 8, title: 'Consolidação', desc: 'Validação dos dados na entrada e na leitura, acessibilidade (WCAG AA), desempenho com muitos dados, ferramenta de conferência dos versículos e build consolidada.' }
   ];
   CA.CHANGELOG = [
+    { v: '0.32.0', date: '2026-12-26', stage: 8, items: [
+      'O devocional do dia pode aparecer no Azure Den, só com a sua permissão dada lá. O resumo fica neste navegador; nada sai do aparelho.'
+    ] },
     { v: '0.31.0', date: '2026-12-13', stage: 8, items: [
       'Tela de abertura com céu de estrelas animado, com o nome do app e a versão atual.',
       'Quem pede para reduzir movimento no celular vê as estrelas paradas.'
